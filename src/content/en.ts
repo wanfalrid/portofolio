@@ -48,31 +48,31 @@ export const en: Content = {
   },
   skills: {
     title: 'Skills',
-    intro: 'Only what my repositories show.',
+    intro: 'Used in my projects, internship and coursework.',
     groups: [
       {
         name: 'Machine Learning & Data',
-        items: ['Python', 'scikit-learn', 'XGBoost', 'pandas', 'NumPy', 'MediaPipe'],
+        items: ['Python', 'scikit-learn', 'XGBoost', 'TensorFlow / Keras', 'pandas', 'NumPy', 'MediaPipe (head pose)', 'NLP (TF-IDF)'],
       },
       {
         name: 'MLOps',
-        items: ['MLflow', 'DagsHub', 'Docker', 'GitHub Actions', 'Prometheus', 'Grafana'],
+        items: ['MLflow', 'DagsHub', 'Docker', 'GitHub Actions', 'Prometheus', 'Grafana', 'Model serving (Flask, FastAPI)'],
       },
       {
         name: 'Backend',
-        items: ['Laravel (Sanctum, REST API)', 'FastAPI', 'Flask', 'MySQL'],
+        items: ['Laravel (Sanctum, REST API)', 'PHP', 'FastAPI', 'Flask', 'MySQL', 'Microservices', 'RBAC'],
       },
       {
         name: 'AI tooling',
-        items: ['Whisper / Groq STT', 'LLM API', 'FFmpeg', 'Langflow'],
+        items: ['Whisper / Groq STT', 'LLM API', 'Langflow (LLM agents)', 'FFmpeg'],
       },
       {
         name: 'Frontend',
-        items: ['JavaScript', 'TypeScript', 'React'],
+        items: ['JavaScript', 'TypeScript', 'React', 'Blade', 'PWA'],
       },
     ],
     alsoLabel: 'Also',
-    also: ['Flutter'],
+    also: ['Flutter', 'Firebase', 'Git', 'AWS cloud fundamentals', 'UML', 'Black-box, regression and UAT testing'],
   },
   projects: {
     title: 'Projects',
