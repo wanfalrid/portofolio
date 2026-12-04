@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Lang } from '../content/types'
 import { activeIndex, type Window } from '../lib/progress'
+import type { Mode } from '../lib/deviceTier'
 
 const LANG_KEY = 'arunika.lang'
 
@@ -28,12 +29,21 @@ interface State {
   hot: string | null
   /** Project card to open, set by clicking its sign in 3D. */
   openProject: string | null
+  /** Full 3D or the light version; 'pending' while the device is checked. */
+  mode: 'pending' | Mode
+  /** 3D scene loaded, shaders compiled, first frame drawn. */
+  sceneReady: boolean
+  /** Download progress per model URL, in bytes. */
+  load: Record<string, { loaded: number; total: number }>
   setProgress: (p: number) => void
   setWindows: (w: Window[]) => void
   setLang: (l: Lang) => void
   toggleAudio: () => void
   setHot: (id: string | null) => void
   setOpenProject: (id: string | null) => void
+  setMode: (m: Mode) => void
+  setSceneReady: () => void
+  setLoadBytes: (url: string, loaded: number, total: number) => void
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -44,6 +54,9 @@ export const useStore = create<State>((set, get) => ({
   audio: false,
   hot: null,
   openProject: null,
+  mode: 'pending',
+  sceneReady: false,
+  load: {},
   setProgress: (progress) => {
     const active = activeIndex(progress, get().windows)
     set(active === get().active ? { progress } : { progress, active })
@@ -60,4 +73,7 @@ export const useStore = create<State>((set, get) => ({
   toggleAudio: () => set({ audio: !get().audio }),
   setHot: (hot) => set({ hot }),
   setOpenProject: (openProject) => set({ openProject }),
+  setMode: (mode) => set({ mode }),
+  setSceneReady: () => set({ sceneReady: true }),
+  setLoadBytes: (url, loaded, total) => set({ load: { ...get().load, [url]: { loaded, total } } }),
 }))

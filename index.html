@@ -7,6 +7,9 @@
     <meta name="description" content="Portfolio of Muhammad Najwan Naufal Alfarid, a software engineer building machine learning into real products." />
     <meta name="theme-color" content="#F4EDE0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Opening shot, shown before (or instead of) the 3D scene: the LCP image. -->
+    <link rel="preload" as="image" href="/img/poster-portrait.webp" type="image/webp" fetchpriority="high" media="(orientation: portrait) and (max-width: 1024px)" />
+    <link rel="preload" as="image" href="/img/poster.webp" type="image/webp" fetchpriority="high" media="not ((orientation: portrait) and (max-width: 1024px))" />
   </head>
   <body>
     <div id="root"></div>

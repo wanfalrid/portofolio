@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { type ThreeEvent, useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -21,6 +20,7 @@ import { skyAt } from '../lib/timeOfDay'
 import { useStore } from '../store/useStore'
 import { rig } from './CameraRig'
 import { preparePalette } from './materials'
+import { useModel } from './useModel'
 
 const URL = '/models/arunika.glb'
 const HIGHLIGHT = new Color('#C4502E')
@@ -36,8 +36,7 @@ const keyOf = (o: Object3D) => (o.name.startsWith('Hotspot_') ? o.name.slice(8) 
  * are emissive. Hotspot_* meshes get their own material copy for highlighting.
  */
 export function Arunika() {
-  // Meshopt on, Draco off (the file uses EXT_meshopt_compression only).
-  const { scene } = useGLTF(URL, false, true)
+  const { scene } = useModel(URL)
   const light = useRef<PointLight>(null)
   const embers = useRef<Points>(null)
 
@@ -165,4 +164,3 @@ export function Arunika() {
   )
 }
 
-useGLTF.preload(URL, false, true)

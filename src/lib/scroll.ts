@@ -48,7 +48,8 @@ export function scrollToStation(i: number) {
  * one of them, glide the last few metres. Never fights an active scroll.
  */
 function softSnap() {
-  if (!lenis) return
+  // The light version is a plain document: nothing to snap to.
+  if (!lenis || useStore.getState().mode === 'lite') return
   const { progress: p, windows } = useStore.getState()
   for (let i = 0; i < windows.length - 1; i++) {
     const end = windows[i][1]
@@ -61,6 +62,11 @@ function softSnap() {
       return
     }
   }
+}
+
+/** Re-measure after a layout change (e.g. switching to the light version). */
+export function refreshScroll() {
+  requestAnimationFrame(() => ScrollTrigger.refresh())
 }
 
 /** Sets up Lenis + ScrollTrigger. Returns a cleanup function. */

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
 import { CanvasTexture, Group, MathUtils, Mesh, Object3D, Vector3 } from 'three'
 import { TrailPath } from '../lib/curves'
 import { prefersReducedMotion } from '../lib/scroll'
 import { skyAt } from '../lib/timeOfDay'
 import { rig } from './CameraRig'
 import { preparePalette } from './materials'
+import { preloadModel, useModel } from './useModel'
 
 const URL = '/models/hiker.glb'
 const TRAIL_LEN = TrailPath.getLength()
@@ -42,7 +42,7 @@ function blobTexture() {
  * when the camera rests at a stop and the hiker breathes and looks around.
  */
 export function Hiker() {
-  const { scene } = useGLTF(URL, false, true)
+  const { scene } = useModel(URL)
   const camera = useThree((s) => s.camera)
   const root = useRef<Group>(null)
   const shadow = useRef<Mesh>(null)
@@ -122,4 +122,5 @@ export function Hiker() {
   )
 }
 
-useGLTF.preload(URL, false, true)
+// Tiny (9 KB): start it alongside the mountain instead of after it.
+preloadModel(URL)

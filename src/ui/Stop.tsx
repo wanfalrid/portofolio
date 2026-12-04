@@ -24,7 +24,9 @@ export function Stop({
   const station = STATIONS[index]
   const t = useContent()
   const lang = useStore((s) => s.lang)
-  const active = useStore((s) => s.active === index)
+  const lite = useStore((s) => s.mode === 'lite')
+  // In the light version every panel is simply part of the page.
+  const active = useStore((s) => s.active === index) || lite
   const panel = useRef<HTMLDivElement>(null)
   const first = useRef(true)
 
@@ -32,14 +34,14 @@ export function Stop({
     const el = panel.current
     if (!el) return
     const vars = { opacity: active ? 1 : 0, y: active ? 0 : 24 }
-    if (first.current || prefersReducedMotion()) {
+    if (first.current || lite || prefersReducedMotion()) {
       gsap.set(el, vars)
       first.current = false
     } else {
       gsap.to(el, { ...vars, duration: active ? 0.7 : 0.4, ease: 'power2.out', overwrite: true })
     }
     el.classList.toggle('is-active', active)
-  }, [active])
+  }, [active, lite])
 
   const label = `${t.stations[index].name} · ${formatAlt(station.alt, lang)} ${t.ui.unit}`
 
@@ -54,9 +56,11 @@ export function Stop({
         <div
           ref={panel}
           className={`panel panel--${tone}`}
-          data-lenis-prevent
+          // Panels scroll on their own only in the 3D version.
+          data-lenis-prevent={lite ? undefined : true}
           onFocus={() => {
-            if (useStore.getState().active !== index) scrollToStation(index)
+            const st = useStore.getState()
+            if (st.mode !== 'lite' && st.active !== index) scrollToStation(index)
           }}
         >
           <p className="meta">

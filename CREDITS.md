@@ -23,3 +23,9 @@ Only CC0 or licenses that allow commercial use are accepted.
 | Asset | Source | License |
 |---|---|---|
 | Ambience: wind, birds, crickets, campfire | Synthesised at runtime with the Web Audio API, `src/lib/audio.ts` (no audio files) | Own work |
+
+## Code and data
+
+| Item | Source | License |
+|---|---|---|
+| GPU benchmark data (`public/benchmarks/*.json`, self-hosted) | detect-gpu, github.com/pmndrs/detect-gpu | MIT |

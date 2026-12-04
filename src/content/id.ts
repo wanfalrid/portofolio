@@ -21,6 +21,7 @@ export const id: Content = {
     screenshotPending: 'Screenshot menyusul',
     scrollHint: 'Scroll untuk mendaki',
     openInNewTab: 'buka di tab baru',
+    loading: 'Memuat gunung',
   },
   stations: [
     { name: 'Basecamp', time: 'Pagi berkabut' },

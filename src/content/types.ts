@@ -51,6 +51,7 @@ export interface Content {
     screenshotPending: string
     scrollHint: string
     openInNewTab: string
+    loading: string
   }
   /** Same order as STATIONS in lib/stations.ts. */
   stations: [StationText, StationText, StationText, StationText, StationText]

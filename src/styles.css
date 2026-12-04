@@ -4,7 +4,10 @@
   --paper: #f4ede0;
   --ink: #1f1c19;
   --ink-2: #6b625a;
-  --accent: #c4502e;
+  --accent: #c4502e; /* decorative: dots, needle, rules */
+  --accent-ink: #b34526; /* accent as text on paper: 4.75:1 */
+  --btn: #b34526; /* button fill under #fff8ee text: 5.25:1 */
+  --btn-hover: #9c3b1c;
   --marker: #d9432f;
   --line: rgb(31 28 25 / 0.16);
   --night-bg: #0f1626;
@@ -59,6 +62,7 @@ ol {
 }
 
 button {
+  -webkit-tap-highlight-color: transparent;
   font: inherit;
   color: inherit;
   background: none;
@@ -86,12 +90,62 @@ a {
   white-space: nowrap;
 }
 
-/* ---------- Scene ---------- */
+/* ---------- Scene, poster, loader ---------- */
+
+.poster,
+.poster img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.poster {
+  z-index: 0;
+}
+.poster img {
+  object-fit: cover;
+  object-position: 62% 50%;
+}
 
 .scene {
   position: fixed !important;
   inset: 0;
   z-index: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.scene.is-ready {
+  opacity: 1;
+}
+
+.loader {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 18px;
+  z-index: 10;
+  display: grid;
+  gap: 6px;
+  min-width: 190px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 1px solid rgb(31 28 25 / 0.22);
+  border-radius: 3px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.loader__bar {
+  height: 3px;
+  background: rgb(31 28 25 / 0.12);
+  overflow: hidden;
+}
+.loader__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
 }
 
 /* ---------- Skip link ---------- */
@@ -143,6 +197,7 @@ main:focus {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   display: flex;
   align-items: center;
   padding: 84px var(--gutter) 32px calc(var(--rail) + var(--gutter));
@@ -158,6 +213,7 @@ main:focus {
   position: relative;
   width: var(--panel-w);
   max-height: calc(100vh - 116px);
+  max-height: calc(100svh - 116px);
   overflow-y: auto;
   overscroll-behavior: auto;
   scrollbar-width: thin;
@@ -181,6 +237,7 @@ main:focus {
 }
 
 .panel--night {
+  --accent-ink: #e0663f; /* 5.28:1 on the night panel */
   background-color: var(--night-bg);
   background-image: url('/textures/contours-night.svg');
   color: var(--night-ink);
@@ -205,7 +262,7 @@ main:focus {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .meta__time {
   color: var(--ink-2);
@@ -286,11 +343,11 @@ main:focus {
   transform: translateY(1px);
 }
 .btn--primary {
-  background: var(--accent);
+  background: var(--btn);
   color: #fff8ee;
 }
 .btn--primary:hover {
-  background: #a9411f;
+  background: var(--btn-hover);
 }
 .btn--ghost {
   border: 1px solid currentColor;
@@ -310,7 +367,7 @@ main:focus {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 .textlink:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration-color: currentColor;
 }
 .panel--night .textlink:hover {
@@ -378,7 +435,7 @@ main:focus {
 .project__num {
   font-family: var(--f-mono);
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .project__title {
   font-family: var(--f-head);
@@ -393,7 +450,7 @@ main:focus {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 2px 7px;
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid currentColor;
   border-radius: 2px;
 }
@@ -534,9 +591,7 @@ main:focus {
 .contact__cvtitle + .contact__actions {
   margin-top: 8px;
 }
-.panel--night .btn--primary:hover {
-  background: #d9602f;
-}
+
 
 /* ---------- Hotspot links (panel side) ---------- */
 
@@ -786,6 +841,7 @@ html[data-night='true'] .seg__sep {
   .stop--basecamp .panel {
     width: 100%;
     max-height: 45vh;
+    max-height: 45svh;
     padding: 20px 20px 24px;
     border-radius: 14px 14px 0 0;
     border-bottom: 0;
@@ -808,6 +864,72 @@ html[data-night='true'] .seg__sep {
   .topbar {
     top: 12px;
   }
+  /* Body text on phones stays at 16 px or more. */
+  .chip {
+    font-size: 16px;
+  }
+  .timeline__org,
+  .project__note {
+    font-size: 16px;
+  }
+  .loader {
+    left: auto;
+    right: var(--gutter);
+    top: 64px;
+    bottom: auto;
+  }
+  html[data-mode='lite'] .stop__sticky,
+  html[data-mode='lite'] .stop__sticky--right {
+    padding: 16px 12px;
+  }
+  /* A plain document on phones: nothing floats over the text. */
+  html[data-mode='lite'] .altimeter {
+    display: none;
+  }
+  html[data-mode='lite'] .topbar {
+    position: absolute;
+  }
+  html[data-mode='lite'] .stop--basecamp .stop__sticky {
+    align-items: flex-end;
+  }
+  html[data-mode='lite'] .panel {
+    border-radius: 6px;
+    border-bottom: 1px solid rgb(31 28 25 / 0.22);
+  }
+}
+
+/* ---------- Light version: static illustration + plain document ---------- */
+
+html[data-mode='lite'] .stop {
+  height: auto;
+}
+html[data-mode='lite'] .stop__sticky {
+  position: static;
+  height: auto;
+  padding-block: 28px;
+}
+html[data-mode='lite'] .stop--basecamp .stop__sticky {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+html[data-mode='lite'] .stop--summit .stop__sticky {
+  padding-bottom: 64px;
+}
+html[data-mode='lite'] .panel {
+  opacity: 1 !important;
+  transform: none !important;
+  max-height: none;
+  overflow: visible;
+  pointer-events: auto;
+}
+/* One reading column, clear of the altimeter on the left and the top bar on the right. */
+html[data-mode='lite'] .stop__sticky,
+html[data-mode='lite'] .stop__sticky--right {
+  justify-content: center;
+}
+html[data-mode='lite'] .panel,
+html[data-mode='lite'] .stop--basecamp .panel {
+  width: min(680px, 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

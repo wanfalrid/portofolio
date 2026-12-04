@@ -21,6 +21,7 @@ export const en: Content = {
     screenshotPending: 'Screenshot coming soon',
     scrollHint: 'Scroll to climb',
     openInNewTab: 'opens in a new tab',
+    loading: 'Loading the mountain',
   },
   stations: [
     { name: 'Basecamp', time: 'Misty morning' },

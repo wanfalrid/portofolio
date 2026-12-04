@@ -9,14 +9,15 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "gen:contours": "node scripts/gen-contours.mjs",
-    "compress:glb": "gltf-transform optimize blender/export/arunika_raw.glb public/models/arunika.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false && gltf-transform optimize blender/export/hiker_raw.glb public/models/hiker.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false"
+    "compress:glb": "gltf-transform optimize blender/export/arunika_raw.glb public/models/arunika.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false && gltf-transform optimize blender/export/hiker_raw.glb public/models/hiker.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false",
+    "capture:posters": "node scripts/capture-posters.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "detect-gpu": "^5.0.70",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "react": "^19.3.1",
@@ -31,6 +32,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "d3-contour": "^4.0.3",
+    "puppeteer-core": "^26.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }
