@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
-import { CameraPath, TrailPath } from '../lib/curves'
+import { CameraPath, LookPath } from '../lib/curves'
 import { trailT } from '../lib/progress'
 import { useStore } from '../store/useStore'
 import { prefersReducedMotion } from '../lib/scroll'
@@ -10,10 +10,8 @@ import { prefersReducedMotion } from '../lib/scroll'
 export const rig = { t: 0 }
 
 const REDUCED = prefersReducedMotion()
-const LOOK_AHEAD = 0.012
 const target = new Vector3()
 const desired = new Vector3()
-const trailPoint = new Vector3()
 
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
@@ -32,14 +30,12 @@ export function CameraRig() {
     const t = Math.min(Math.max(rig.t, 0), 1)
 
     const portrait = size.width / size.height < 0.9
-    // CameraPath points were sampled at even trail arc-length, so the curve's
+    // CameraPath and LookPath were sampled at even trail fractions, so their
     // parametric t (getPoint, not getPointAt) lines up with the trail's t.
-    TrailPath.getPointAt(t, trailPoint)
     CameraPath.getPoint(t, desired)
-    if (portrait) desired.sub(trailPoint).multiplyScalar(1.4).add(trailPoint)
-
-    TrailPath.getPointAt(Math.min(t + LOOK_AHEAD, 1), target)
-    target.y += 2
+    LookPath.getPoint(t, target)
+    // Portrait: step back along the view line so the stop still fits.
+    if (portrait) desired.sub(target).multiplyScalar(1.45).add(target)
 
     camera.position.copy(desired)
     camera.lookAt(target)

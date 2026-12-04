@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "gen:contours": "node scripts/gen-contours.mjs"
+    "gen:contours": "node scripts/gen-contours.mjs",
+    "compress:glb": "gltf-transform optimize blender/export/arunika_raw.glb public/models/arunika.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
@@ -24,6 +25,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

@@ -3,3 +3,5 @@ dist
 *.blend1
 .vercel
 .impeccable/
+blender/export/
+__pycache__/

@@ -8,6 +8,8 @@ import { rig } from './CameraRig'
  * Gradient sky dome, fog and the two lights, all driven by the trail position.
  * Phase 3 adds stars, sun/moon placement and the finer transitions.
  */
+const NEUTRAL = new Color('#F4EDE0')
+
 export function Sky() {
   const scene = useThree((s) => s.scene)
   const sun = useRef<DirectionalLight>(null)
@@ -43,7 +45,7 @@ export function Sky() {
     [],
   )
 
-  const fog = useMemo(() => new Fog('#E6E0CC', 70, 380), [])
+  const fog = useMemo(() => new Fog('#E6E0CC', 150, 900), [])
   useEffect(() => {
     scene.fog = fog
     return () => {
@@ -57,14 +59,16 @@ export function Sky() {
     material.uniforms.horizon.value.copy(sky.horizon)
     fog.color.copy(sky.horizon)
     // Morning mist is thicker; the night is clear.
-    fog.near = 50 + rig.t * 60
-    fog.far = 300 + rig.t * 160
+    fog.near = 120 + rig.t * 200
+    fog.far = 750 + rig.t * 650
     if (sun.current) {
       sun.current.color.copy(sky.light)
       sun.current.intensity = sky.sun
     }
     if (hemi.current) {
-      hemi.current.color.copy(sky.top)
+      // Fill light: the sky tint, pulled halfway to neutral so golden hour
+      // and sunset stay warm without drowning every face in orange.
+      hemi.current.color.copy(sky.top).lerp(NEUTRAL, 0.5)
       hemi.current.intensity = sky.ambient
     }
     // Dome follows the camera so it never clips.
@@ -72,14 +76,16 @@ export function Sky() {
     // Key light from above and to the side of the camera, so the faces we
     // look at are lit and the low-poly facets still read.
     if (sun.current) {
-      sun.current.position.set(camera.position.x * 0.6 + 80, 160, camera.position.z * 0.6 - 40)
+      sun.current.position.set(camera.position.x + 200, camera.position.y + 300, camera.position.z - 100)
+      sun.current.target.position.copy(camera.position)
+      sun.current.target.updateMatrixWorld()
     }
   })
 
   return (
     <>
       <mesh ref={dome} material={material} renderOrder={-1} frustumCulled={false}>
-        <sphereGeometry args={[600, 24, 12]} />
+        <sphereGeometry args={[1800, 24, 12]} />
       </mesh>
       <hemisphereLight ref={hemi} groundColor="#4A3F38" />
       <directionalLight ref={sun} position={[120, 160, 60]} />
