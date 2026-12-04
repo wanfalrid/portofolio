@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "gen:contours": "node scripts/gen-contours.mjs",
     "compress:glb": "node scripts/compress-glb.mjs",
-    "capture:posters": "node scripts/capture-posters.mjs"
+    "capture:posters": "node scripts/capture-posters.mjs",
+    "capture:og": "node scripts/capture-og.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
