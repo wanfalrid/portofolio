@@ -25,8 +25,17 @@ export interface ProjectText {
 export interface ExperienceItem {
   title: string
   org?: string
+  period?: string
+  detail?: string
   /** Unconfirmed data. Rendered only in dev, never invented. */
   todo?: string
+}
+
+/** A certificate with a public verification page (dicoding.com/certificates/<id>). */
+export interface Certificate {
+  name: string
+  date: string
+  id: string
 }
 
 export interface StationText {
@@ -81,6 +90,8 @@ export interface Content {
   experience: {
     title: string
     items: ExperienceItem[]
+    certsTitle: string
+    certs: Certificate[]
   }
   contact: {
     title: string

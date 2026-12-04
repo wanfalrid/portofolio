@@ -159,30 +159,56 @@ export const id: Content = {
   experience: {
     title: 'Pengalaman',
     items: [
-      { title: 'Google Student Ambassador', todo: 'Nama program resmi + periode' },
       {
-        title: 'Divisi Litbang',
-        org: 'Himpunan Mahasiswa TRPL, Politeknik Enjinering Indorama',
-        todo: 'Periode + 1 kontribusi',
+        title: 'Web Developer Intern',
+        org: 'PT Sava Jaya Anugerah, Bekasi',
+        period: 'Nov 2025 – Feb 2026',
+        detail:
+          'Aplikasi web Laravel dan MySQL dengan versi PWA, impor dan ekspor Excel/PDF/Word, serta pengiriman email lewat domain perusahaan.',
+      },
+      {
+        title: 'Google Student Ambassador 2025',
+        org: 'Google x Dicoding',
+        period: 'Sep 2025 – Feb 2026',
+        detail:
+          'Terpilih dari 12.000 mahasiswa se-Indonesia untuk memimpin adopsi Google AI di Politeknik Enjinering Indorama. Lulus sebagai GSA Alumni, Class of 2025.',
+      },
+      {
+        title: 'Capstone: SmartEnergy Predictor, Data Engineer',
+        org: 'Pijak x IBM SkillsBuild, Dicoding (PJK-GM096)',
+        period: 'Jan – Jul 2026',
       },
       {
         title: 'Capstone: TrailPrep',
         org: 'IBM SkillsBuild University Education (Hacktiv8 x IBM)',
+        period: '2026',
       },
       {
-        title: 'Capstone: SmartEnergy Predictor, Data Engineer',
-        org: 'Pijak x IBM SkillsBuild (PJK-GM096)',
-      },
-      {
-        title: 'Membangun Sistem Machine Learning',
-        org: 'Dicoding',
-        todo: 'Sertifikat + tanggal',
+        title: 'Divisi Litbang',
+        org: 'Himpunan Mahasiswa TRPL, Politeknik Enjinering Indorama',
+        detail: 'Mengotomatiskan laporan kegiatan dan keuangan tahunan dari data Excel dengan Python dan Node.js.',
       },
       {
         title: 'Peserta Data Analysis Competition',
-        org: 'IFEST Unpad 2026',
-        todo: 'Hasil, atau hapus',
+        org: 'IFEST Universitas Padjadjaran 2026',
+        detail: 'Membangun classifier konsistensi judul dan isi berita dari nol, dievaluasi dengan Macro F1.',
       },
+      {
+        title: 'Samsung Innovation Campus Batch 7',
+        org: 'Samsung x dibimbing.id',
+        period: 'Agu – Sep 2025',
+        detail: 'Menyelesaikan Stage 1, Code Kickstart: Python Programming.',
+      },
+    ],
+    certsTitle: 'Sertifikat (Dicoding, bisa diverifikasi)',
+    certs: [
+      { name: 'Membangun Sistem Machine Learning', date: 'Mar 2026', id: 'N9ZON5YK6XG5' },
+      { name: 'Belajar Fundamental Deep Learning', date: 'Mar 2026', id: '1RXYW63EKZVM' },
+      { name: 'Belajar Machine Learning untuk Pemula', date: 'Feb 2026', id: '53XE1WGRKZRN' },
+      { name: 'Belajar Dasar AI', date: 'Feb 2026', id: 'L4PQ2OMWOZO1' },
+      { name: 'Memulai Pemrograman dengan Python', date: 'Feb 2026', id: 'N9ZONE1GRXG5' },
+      { name: 'Belajar Back-End Pemula dengan JavaScript', date: 'Sep 2025', id: 'JMZVVOLY3ZN9' },
+      { name: 'Belajar Dasar Cloud dan Gen AI di AWS', date: 'Sep 2025', id: '2VX35J4RJPYQ' },
     ],
   },
   contact: {

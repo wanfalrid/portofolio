@@ -28,7 +28,6 @@ export const PROJECTS: ProjectMeta[] = [
     stack: ['MediaPipe Face Mesh', 'Page Visibility API'],
     links: [],
     private: true,
-    todo: 'Naufal: OK to show before the final defense?',
   },
   {
     id: 'wine',
@@ -53,7 +52,6 @@ export const PROJECTS: ProjectMeta[] = [
     id: 'trailprep',
     stack: ['Langflow'],
     links: [],
-    todo: 'Link or demo available?',
   },
 ]
 
@@ -62,9 +60,8 @@ export const CONTACT = {
   linkedin: 'https://www.linkedin.com/in/najwanopal',
   github: 'https://github.com/wanfalrid',
   whatsapp: 'https://wa.me/628985242120',
-  cvEn: '/cv/CV_Najwan_EN.pdf',
-  cvId: '/cv/CV_Najwan_ID.pdf',
-  cvTodo: 'CV PDF files from Naufal',
+  cvEn: '/cv/CV_Muhammad_Najwan_Naufal_Alfarid_EN.pdf',
+  cvId: '/cv/CV_Muhammad_Najwan_Naufal_Alfarid_ID.pdf',
 }
 
 export const NAME = {

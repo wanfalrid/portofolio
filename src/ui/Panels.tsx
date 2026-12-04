@@ -170,11 +170,28 @@ function Experience() {
         {t.experience.items.map((e) => (
           <li key={e.title} className="timeline__item">
             <p className="timeline__title">{e.title}</p>
-            {e.org && <p className="timeline__org">{e.org}</p>}
+            {e.org && (
+              <p className="timeline__org">
+                {e.org}
+                {e.period && <span className="timeline__period"> · {e.period}</span>}
+              </p>
+            )}
+            {e.detail && <p className="timeline__detail">{e.detail}</p>}
             {e.todo && <Todo>{e.todo}</Todo>}
           </li>
         ))}
       </ol>
+      <p className="label certs__title">{t.experience.certsTitle}</p>
+      <ul className="certs">
+        {t.experience.certs.map((c) => (
+          <li key={c.id}>
+            <ExternalLink className="textlink" href={`https://www.dicoding.com/certificates/${c.id}`}>
+              {c.name}
+            </ExternalLink>
+            <span className="certs__date">{c.date}</span>
+          </li>
+        ))}
+      </ul>
     </Stop>
   )
 }
@@ -221,7 +238,6 @@ function Contact() {
           {t.contact.cvId}
         </a>
       </div>
-      <Todo>{CONTACT.cvTodo}</Todo>
     </Stop>
   )
 }

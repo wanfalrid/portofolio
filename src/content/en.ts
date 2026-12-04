@@ -159,30 +159,56 @@ export const en: Content = {
   experience: {
     title: 'Experience',
     items: [
-      { title: 'Google Student Ambassador', todo: 'Official program name + period' },
       {
-        title: 'Research & Development Division',
-        org: 'Software Engineering Technology Student Association (HIMA TRPL), PEI',
-        todo: 'Period + one contribution',
+        title: 'Web Developer Intern',
+        org: 'PT Sava Jaya Anugerah, Bekasi',
+        period: 'Nov 2025 – Feb 2026',
+        detail:
+          'Laravel and MySQL web apps with a PWA version, Excel/PDF/Word import and export, and email delivery through the company domain.',
+      },
+      {
+        title: 'Google Student Ambassador 2025',
+        org: 'Google x Dicoding',
+        period: 'Sep 2025 – Feb 2026',
+        detail:
+          'Selected from 12,000 students nationwide to lead Google AI adoption at Politeknik Enjinering Indorama. Graduated as GSA Alumni, Class of 2025.',
+      },
+      {
+        title: 'Capstone: SmartEnergy Predictor, Data Engineer',
+        org: 'Pijak x IBM SkillsBuild, Dicoding (PJK-GM096)',
+        period: 'Jan – Jul 2026',
       },
       {
         title: 'Capstone: TrailPrep',
         org: 'IBM SkillsBuild University Education (Hacktiv8 x IBM)',
+        period: '2026',
       },
       {
-        title: 'Capstone: SmartEnergy Predictor, Data Engineer',
-        org: 'Pijak x IBM SkillsBuild (PJK-GM096)',
-      },
-      {
-        title: 'Building a Machine Learning System',
-        org: 'Dicoding',
-        todo: 'Certificate + date',
+        title: 'Research & Development Division',
+        org: 'Software Engineering Technology Student Association (HIMA TRPL), PEI',
+        detail: 'Automated the annual activity and financial report from Excel data with Python and Node.js.',
       },
       {
         title: 'Participant, Data Analysis Competition',
-        org: 'IFEST Unpad 2026',
-        todo: 'Result, or remove',
+        org: 'IFEST Universitas Padjadjaran 2026',
+        detail: 'Built a news headline and content consistency classifier from scratch, evaluated by Macro F1.',
       },
+      {
+        title: 'Samsung Innovation Campus Batch 7',
+        org: 'Samsung x dibimbing.id',
+        period: 'Aug – Sep 2025',
+        detail: 'Completed Stage 1, Code Kickstart: Python Programming.',
+      },
+    ],
+    certsTitle: 'Certificates (Dicoding, verifiable)',
+    certs: [
+      { name: 'Building Machine Learning Systems (MLOps)', date: 'Mar 2026', id: 'N9ZON5YK6XG5' },
+      { name: 'Deep Learning Fundamentals', date: 'Mar 2026', id: '1RXYW63EKZVM' },
+      { name: 'Machine Learning for Beginners', date: 'Feb 2026', id: '53XE1WGRKZRN' },
+      { name: 'AI Fundamentals', date: 'Feb 2026', id: 'L4PQ2OMWOZO1' },
+      { name: 'Python Programming Fundamentals', date: 'Feb 2026', id: 'N9ZONE1GRXG5' },
+      { name: 'Back-End Development with JavaScript', date: 'Sep 2025', id: 'JMZVVOLY3ZN9' },
+      { name: 'Cloud and Generative AI Fundamentals on AWS', date: 'Sep 2025', id: '2VX35J4RJPYQ' },
     ],
   },
   contact: {

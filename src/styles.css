@@ -558,6 +558,41 @@ main:focus {
   font-size: 15px;
 }
 
+.timeline__period {
+  white-space: nowrap;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.timeline__detail {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.certs__title {
+  margin-top: 24px;
+}
+.certs {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.certs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid rgb(31 28 25 / 0.12);
+  font-size: 15px;
+}
+.certs__date {
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
 /* ---------- Contact ---------- */
 
 .contact__closing {
@@ -938,6 +973,8 @@ html[data-night='true'] .seg__sep {
     font-size: 16px;
   }
   .timeline__org,
+  .timeline__detail,
+  .certs li,
   .project__note {
     font-size: 16px;
   }
