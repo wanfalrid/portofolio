@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "gen:contours": "node scripts/gen-contours.mjs",
-    "compress:glb": "gltf-transform optimize blender/export/arunika_raw.glb public/models/arunika.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false"
+    "compress:glb": "gltf-transform optimize blender/export/arunika_raw.glb public/models/arunika.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false && gltf-transform optimize blender/export/hiker_raw.glb public/models/hiker.glb --compress meshopt --simplify false --join false --flatten false --instance false --palette false --texture-compress false"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

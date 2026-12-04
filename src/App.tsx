@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { CONTENT } from './content'
 import { initScroll } from './lib/scroll'
+import { ambience, hasAmbience } from './lib/audio'
 import { trailT } from './lib/progress'
 import { useStore } from './store/useStore'
 import { Altimeter } from './ui/Altimeter'
@@ -34,9 +35,43 @@ function useNightFlag() {
   }, [])
 }
 
+/**
+ * Sound follows the store. The store update runs synchronously inside the
+ * toggle's click, so the AudioContext is created within a user gesture.
+ */
+function useAmbience() {
+  useEffect(() => {
+    const mix = () => {
+      if (!hasAmbience()) return
+      const { progress, windows } = useStore.getState()
+      ambience().setMix(trailT(progress, windows))
+    }
+    const unsub = useStore.subscribe((s, prev) => {
+      if (s.audio !== prev.audio) {
+        if (s.audio) {
+          ambience().start()
+          mix()
+        } else if (hasAmbience()) ambience().stop()
+      } else if (s.audio && s.progress !== prev.progress) mix()
+    })
+    // Pause in background tabs.
+    const onVis = () => {
+      if (!useStore.getState().audio || !hasAmbience()) return
+      if (document.hidden) ambience().stop()
+      else ambience().start()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      unsub()
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [])
+}
+
 export default function App() {
   useDocumentLang()
   useNightFlag()
+  useAmbience()
   useEffect(() => initScroll(), [])
 
   return (

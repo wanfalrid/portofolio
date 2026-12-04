@@ -1,9 +1,39 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useContent } from '../content'
 import { CONTACT, NAME, PROJECTS, type ProjectMeta } from '../content/projects'
 import { scrollToStation } from '../lib/scroll'
+import { useStore } from '../store/useStore'
 import { Chips, ExternalLink, Todo } from './bits'
 import { Stop } from './Stop'
+
+/**
+ * Panel items linked to a 3D hotspot: hovering either side lights up both.
+ * Returns props for the item element.
+ */
+function useHotItem(id: string) {
+  const hot = useStore((s) => s.hot === id)
+  const setHot = useStore((s) => s.setHot)
+  return {
+    id,
+    'data-hot': hot || undefined,
+    onMouseEnter: () => setHot(id),
+    onMouseLeave: () => {
+      if (useStore.getState().hot === id) setHot(null)
+    },
+  }
+}
+
+function SkillGroup({ index, name, items }: { index: number; name: string; items: string[] }) {
+  const hot = useHotItem(`skill-${index}`)
+  return (
+    <div className="skills__group hot-item" {...hot}>
+      <dt className="label">{name}</dt>
+      <dd>
+        <Chips items={items} />
+      </dd>
+    </div>
+  )
+}
 
 function Hero() {
   const t = useContent()
@@ -38,13 +68,8 @@ function Skills() {
       </h2>
       <p className="panel__intro">{t.skills.intro}</p>
       <dl className="skills">
-        {t.skills.groups.map((g) => (
-          <div key={g.name} className="skills__group">
-            <dt className="label">{g.name}</dt>
-            <dd>
-              <Chips items={g.items} />
-            </dd>
-          </div>
+        {t.skills.groups.map((g, i) => (
+          <SkillGroup key={g.name} index={i} name={g.name} items={g.items} />
         ))}
       </dl>
       <p className="skills__also">
@@ -59,9 +84,17 @@ function ProjectCard({ meta, n }: { meta: ProjectMeta; n: number }) {
   const p = t.projects.items[meta.id]
   const [open, setOpen] = useState(false)
   const detailId = useId()
+  const hot = useHotItem(`project-${meta.id}`)
+  // Clicking this project's sign in 3D opens the card.
+  const requested = useStore((s) => s.openProject === meta.id)
+  useEffect(() => {
+    if (!requested) return
+    setOpen(true)
+    useStore.getState().setOpenProject(null)
+  }, [requested])
 
   return (
-    <li className="project">
+    <li className="project hot-item" {...hot}>
       <div className="project__head">
         <span className="project__num" aria-hidden="true">
           {String(n).padStart(2, '0')}
@@ -133,7 +166,7 @@ function Experience() {
       <h2 id="experience-title" className="panel__title">
         {t.experience.title}
       </h2>
-      <ol className="timeline">
+      <ol className="timeline" id="experience-list">
         {t.experience.items.map((e) => (
           <li key={e.title} className="timeline__item">
             <p className="timeline__title">{e.title}</p>
@@ -154,7 +187,7 @@ function Contact() {
         {t.contact.title}
       </h2>
       <p className="contact__closing">{t.contact.closing}</p>
-      <ul className="contact">
+      <ul className="contact" id="contact-list">
         <li>
           <span className="label">Email</span>
           <a className="textlink" href={`mailto:${CONTACT.email}`}>

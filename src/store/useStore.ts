@@ -24,10 +24,16 @@ interface State {
   active: number
   lang: Lang
   audio: boolean
+  /** DOM id currently highlighted from either side (3D hotspot or panel item). */
+  hot: string | null
+  /** Project card to open, set by clicking its sign in 3D. */
+  openProject: string | null
   setProgress: (p: number) => void
   setWindows: (w: Window[]) => void
   setLang: (l: Lang) => void
   toggleAudio: () => void
+  setHot: (id: string | null) => void
+  setOpenProject: (id: string | null) => void
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -36,6 +42,8 @@ export const useStore = create<State>((set, get) => ({
   active: 0,
   lang: initialLang(),
   audio: false,
+  hot: null,
+  openProject: null,
   setProgress: (progress) => {
     const active = activeIndex(progress, get().windows)
     set(active === get().active ? { progress } : { progress, active })
@@ -50,4 +58,6 @@ export const useStore = create<State>((set, get) => ({
     set({ lang })
   },
   toggleAudio: () => set({ audio: !get().audio }),
+  setHot: (hot) => set({ hot }),
+  setOpenProject: (openProject) => set({ openProject }),
 }))

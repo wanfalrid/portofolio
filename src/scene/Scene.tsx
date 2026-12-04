@@ -1,9 +1,16 @@
 import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Arunika } from './Arunika'
-import { HikerMarker } from './Hiker'
+import { Hiker } from './Hiker'
 import { Sky } from './Sky'
 import { CameraRig } from './CameraRig'
+
+/** Dev only: lets the screenshot/interaction scripts project 3D points. */
+function DevHandle() {
+  const get = useThree((s) => s.get)
+  if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = get
+  return null
+}
 
 export default function Scene() {
   const mobile = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
@@ -18,9 +25,10 @@ export default function Scene() {
       <Sky />
       <Suspense fallback={null}>
         <Arunika />
+        <Hiker />
       </Suspense>
-      <HikerMarker />
       <CameraRig />
+      {import.meta.env.DEV && <DevHandle />}
     </Canvas>
   )
 }

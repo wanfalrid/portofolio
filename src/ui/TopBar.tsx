@@ -41,7 +41,6 @@ export function TopBar() {
           </span>
         ))}
       </div>
-      {/* Audio is wired up in Phase 3; the toggle and its state exist now. */}
       <button type="button" className="sound" aria-pressed={audio} onClick={toggleAudio}>
         <span className="sound__bars" aria-hidden="true">
           <i />

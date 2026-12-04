@@ -49,6 +49,8 @@ PALETTE = [
     ("dry_grass", "#BDB27A"), ("tarp_blue", "#3E5C76"), ("yellow", "#E2B13C"), ("tent_green", "#5E7D4F"),
     ("metal", "#9AA0A3"), ("water", "#6F8F9A"), ("sand", "#C8B48A"), ("rust", "#9C4A2B"),
     ("charcoal", "#2B2622"), ("moss_dark", "#55703F"), ("sky_blue", "#8FC1D4"), ("orange", "#E8875B"),
+    # Appended only: existing swatch positions must never move.
+    ("skin", "#C99A72"), ("denim", "#34405A"),
 ]
 SWATCH = {name: i for i, (name, _) in enumerate(PALETTE)}
 TEX = 64
@@ -153,12 +155,20 @@ def palette_material():
     return mat
 
 
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
 def emissive_material(name, hx, strength=4.0):
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    mat.use_nodes = True
+    try:
+        mat.use_nodes = True
+    except AttributeError:
+        pass
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    c = (*hex_rgb(hx), 1.0)
+    # Colour sockets are linear; hex values are sRGB.
+    c = (*(srgb_to_linear(v) for v in hex_rgb(hx)), 1.0)
     bsdf.inputs["Base Color"].default_value = c
     bsdf.inputs["Emission Color"].default_value = c
     bsdf.inputs["Emission Strength"].default_value = strength

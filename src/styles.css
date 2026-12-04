@@ -538,6 +538,36 @@ main:focus {
   background: #d9602f;
 }
 
+/* ---------- Hotspot links (panel side) ---------- */
+
+.hot-item {
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 3px;
+  transition: background-color 0.3s ease-out;
+}
+.hot-item[data-hot] {
+  background-color: rgb(196 80 46 / 0.09);
+}
+.is-flash {
+  animation: flash 1.4s ease-out;
+}
+@keyframes flash {
+  0%,
+  30% {
+    background-color: rgb(196 80 46 / 0.22);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-flash {
+    animation: none;
+    background-color: rgb(196 80 46 / 0.12);
+  }
+}
+
 /* ---------- Dev TODO marker ---------- */
 
 .todo {
