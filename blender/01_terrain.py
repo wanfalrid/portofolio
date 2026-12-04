@@ -98,28 +98,39 @@ def face_color(f):
     hn = cen.z / C.H
     slope = 1 - abs(f.normal.z)
     nz = C._fbm(cen.x * 0.03, cen.y * 0.03, 2)
+    fine = C._fbm(cen.x * 0.11 + 3, cen.y * 0.11 - 8, 2)   # per-patch shade
     band = C._fbm(cen.x * 0.011 + 5, cen.y * 0.011 - 2, 3)
     hj = hn + nz * 0.06 + band * 0.2
+
+    def pick(*names):
+        """Shade within a band: three neighbouring tones keep facets lively."""
+        k = 0 if fine < -0.12 else (2 if fine > 0.12 else 1)
+        return names[min(k, len(names) - 1)]
+
     # Landings: packed earth and dry grass.
     for p, pr in stop_pts:
         d = math.hypot(cen.x - p.x, cen.y - p.y)
         if d < pr * 0.45:
-            return "trail" if nz > 0.1 else "dry_grass"
+            return pick("trail", "trail", "dry_grass")
         if d < pr * 0.75:
-            return "dry_grass"
+            return pick("dry_grass", "grass_light", "dry_grass")
         if d < pr + 3:
-            return "dry_grass" if nz > -0.1 else "grass"
+            return pick("grass", "dry_grass", "grass_light")
     if hj > 0.9:
-        return "volcanic" if nz > -0.12 else "rock_dark"
+        return pick("rock_dark", "volcanic", "rock_warm")
     if slope > 0.6:
-        return "rock_dark" if nz > 0 else "rock"
+        return pick("rock_dark", "rock_warm", "rock")
     if hj > 0.72:
-        return "rock" if nz > -0.05 else ("rock_dark" if nz < -0.25 else "stone_light")
+        if nz < -0.25:
+            return pick("rock_dark", "rock_warm", "rock")
+        return pick("rock", "stone_light", "rock_warm") if nz < 0.05 else pick("dry_grass", "grass", "rock")
     if hj > 0.5:
-        return "grass" if nz > -0.08 else "dry_grass"
+        return pick("grass", "grass_light", "dry_grass") if nz > -0.08 else pick("dry_grass", "grass_light", "moss_light")
     if hj > 0.14:
-        return "moss" if nz > 0.12 else ("forest" if nz > -0.12 else "moss_dark")
-    return "moss" if nz > -0.05 else "grass"
+        if nz > 0.12:
+            return pick("moss", "moss_light", "leaf_warm")
+        return pick("forest_dark", "forest_mid", "forest") if nz > -0.12 else pick("moss_dark", "forest_mid", "moss")
+    return pick("moss", "moss_light", "grass") if nz > -0.05 else pick("grass", "grass_light", "moss_light")
 
 
 groups = {}

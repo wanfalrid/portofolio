@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 H = 230.0          # peak relief above the plain
 R = 290.0          # mountain base radius
 SIZE = 1000.0      # terrain square side
-N = 150            # grid cells per side (~6.7 m)
+N = 220            # grid cells per side (~4.5 m)
 
 # ---------------------------------------------------------------- trail
 TRAIL_START_R = 232.0
@@ -51,6 +51,10 @@ PALETTE = [
     ("charcoal", "#2B2622"), ("moss_dark", "#55703F"), ("sky_blue", "#8FC1D4"), ("orange", "#E8875B"),
     # Appended only: existing swatch positions must never move.
     ("skin", "#C99A72"), ("denim", "#34405A"),
+    ("grass_light", "#B7B97A"), ("moss_light", "#8FA868"), ("forest_mid", "#3B5A3A"), ("soil", "#7A5E45"),
+    ("leaf", "#5E8A45"), ("leaf_dark", "#3F6A3A"), ("leaf_warm", "#8E9A48"), ("pink", "#D98BA0"),
+    ("purple", "#8E7CC3"), ("range_near", "#5F6E73"), ("range_far", "#7D8A96"), ("maroon", "#8C3B4A"),
+    ("hair", "#2B1D16"), ("sage", "#8AA58A"), ("rock_warm", "#7E6A5A"), ("snow_dust", "#D8D2C4"),
 ]
 SWATCH = {name: i for i, (name, _) in enumerate(PALETTE)}
 TEX = 64

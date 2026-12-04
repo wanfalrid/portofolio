@@ -10,7 +10,6 @@ import {
   HemisphereLight,
   Mesh,
   Points,
-  PointsMaterial,
   ShaderMaterial,
   Vector3,
 } from 'three'
@@ -19,11 +18,13 @@ import { STATIONS } from '../lib/stations'
 import { skyAt } from '../lib/timeOfDay'
 import { mulberry } from '../lib/random'
 import { rig } from './CameraRig'
+import { prefersReducedMotion } from '../lib/scroll'
 
 const NEUTRAL = new Color('#F4EDE0')
 const UP = new Vector3(0, 1, 0)
 const DOME_R = 1800
-const STAR_COUNT = 700
+const STAR_COUNT = 900
+const REDUCED = prefersReducedMotion()
 
 /**
  * Direction of a celestial disc that sits in frame at stop i: the camera's
@@ -95,7 +96,44 @@ function starGeometry() {
   }
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3))
+  const phase = new Float32Array(STAR_COUNT)
+  const size = new Float32Array(STAR_COUNT)
+  for (let i = 0; i < STAR_COUNT; i++) {
+    phase[i] = rand() * 6.283
+    size[i] = 1.4 + Math.pow(rand(), 3) * 2.8
+  }
+  g.setAttribute('aPhase', new BufferAttribute(phase, 1))
+  g.setAttribute('aSize', new BufferAttribute(size, 1))
   return g
+}
+
+/** Stars that twinkle each on their own beat. Size in pixels, no fog. */
+function starMaterial() {
+  return new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    uniforms: { uTime: { value: 0 }, uOpacity: { value: 0 }, uScale: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aPhase;
+      attribute float aSize;
+      uniform float uTime;
+      uniform float uScale;
+      varying float vTw;
+      void main() {
+        vTw = 0.65 + 0.35 * sin(uTime * (1.3 + fract(aPhase) * 2.0) + aPhase * 7.0);
+        gl_PointSize = aSize * uScale * (0.8 + 0.4 * vTw);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      varying float vTw;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.1, d);
+        gl_FragColor = vec4(vec3(0.92, 0.94, 0.98), a * vTw * uOpacity);
+      }`,
+  })
 }
 
 /** Gradient sky dome with sun/moon disc, stars, fog and the two lights, all driven by the trail position. */
@@ -106,6 +144,8 @@ export function Sky() {
   const dome = useRef<Mesh>(null)
   const stars = useRef<Points>(null)
   const starGeo = useMemo(starGeometry, [])
+  const starMat = useMemo(starMaterial, [])
+  const dpr = useThree((s) => s.viewport.dpr)
 
   const material = useMemo(
     () =>
@@ -120,6 +160,7 @@ export function Sky() {
           discColor: { value: new Color() },
           discAmount: { value: 0 },
           discSize: { value: 0.03 },
+          glowAmount: { value: 0 },
         },
         vertexShader: /* glsl */ `
           varying vec3 vDir;
@@ -134,11 +175,20 @@ export function Sky() {
           uniform vec3 discColor;
           uniform float discAmount;
           uniform float discSize;
+          uniform float glowAmount;
           varying vec3 vDir;
           void main() {
             vec3 dir = normalize(vDir);
             float k = pow(clamp(dir.y * 1.6 + 0.05, 0.0, 1.0), 0.7);
             vec3 col = mix(horizon, top, k);
+            // A brighter band hugging the horizon all round...
+            col = mix(col, horizon * 1.06, pow(1.0 - k, 4.0) * 0.35);
+            // ...and a warm wash on the side of the sun (or the moon).
+            vec3 flatDir = normalize(vec3(dir.x, 0.0, dir.z) + 1e-5);
+            vec3 flatSun = normalize(vec3(discDir.x, 0.0, discDir.z) + 1e-5);
+            float side = pow(max(dot(flatDir, flatSun), 0.0), 3.0);
+            float low = 1.0 - smoothstep(-0.05, 0.45, dir.y);
+            col += discColor * side * low * glowAmount;
             float d = dot(dir, discDir);
             float edge = cos(discSize);
             float core = smoothstep(edge - 0.00012, edge + 0.00012, d);
@@ -159,7 +209,7 @@ export function Sky() {
     }
   }, [scene, fog])
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     const sky = skyAt(rig.t)
     const u = material.uniforms
     u.top.value.copy(sky.top)
@@ -169,6 +219,8 @@ export function Sky() {
     u.discColor.value.copy(d.color)
     u.discAmount.value = d.amount
     u.discSize.value = d.size
+    // Strong at golden hour and sunset, faint for the moon.
+    u.glowAmount.value = d.amount * (d.size > 0.03 ? 0.32 : 0.06)
 
     fog.color.copy(sky.horizon)
     // Morning mist is thick; the night is clear.
@@ -196,7 +248,9 @@ export function Sky() {
       stars.current.position.copy(camera.position)
       const night = sky.night * sky.night
       stars.current.visible = night > 0.01
-      ;(stars.current.material as PointsMaterial).opacity = night
+      starMat.uniforms.uOpacity.value = night
+      starMat.uniforms.uTime.value = REDUCED ? 0 : clock.elapsedTime
+      starMat.uniforms.uScale.value = dpr
     }
   })
 
@@ -205,9 +259,7 @@ export function Sky() {
       <mesh ref={dome} material={material} renderOrder={-1} frustumCulled={false}>
         <sphereGeometry args={[DOME_R, 32, 16]} />
       </mesh>
-      <points ref={stars} geometry={starGeo} frustumCulled={false}>
-        <pointsMaterial color="#E9EEF7" size={2.2} sizeAttenuation={false} transparent fog={false} depthWrite={false} />
-      </points>
+      <points ref={stars} geometry={starGeo} material={starMat} frustumCulled={false} />
       <hemisphereLight ref={hemi} groundColor="#4A3F38" />
       <directionalLight ref={sun} />
     </>

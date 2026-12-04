@@ -71,3 +71,9 @@ export const NAME = {
   full: 'Muhammad Najwan Naufal Alfarid',
   short: 'Naufal',
 }
+
+/** The companion on the trail links here (3D easter egg, not part of the panels). */
+export const COMPANION = {
+  handle: '@vikauliapr',
+  url: 'https://www.instagram.com/vikauliapr/',
+}

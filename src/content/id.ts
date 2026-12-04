@@ -23,6 +23,17 @@ export const id: Content = {
     openInNewTab: 'buka di tab baru',
     loading: 'Memuat gunung',
   },
+  talk: {
+    stops: [
+      'Halo, aku Naufal. Siap? Scroll, kita mulai naik.',
+      'Ini perlengkapanku: satu barang untuk tiap kelompok skill. Coba klik.',
+      'Tiap papan itu satu proyek. Klik salah satu untuk membukanya.',
+      'Istirahat sebentar di shelter. Ini jejak pengalamanku.',
+      'Sampai juga. Kalau mau ngobrol, kontaknya ada di sini.',
+    ],
+    travel: 'Masih nanjak. Scroll terus.',
+    companionHint: 'Instagram',
+  },
   stations: [
     { name: 'Basecamp', time: 'Pagi berkabut' },
     { name: 'Pos 1', time: 'Siang cerah' },

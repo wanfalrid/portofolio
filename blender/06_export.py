@@ -47,6 +47,8 @@ bpy.ops.export_scene.gltf(
     export_normals=False,
     export_tangents=False,
     export_vertex_color="MATERIAL",
+    # Custom attributes starting with "_" (the vegetation's `_wind`).
+    export_attributes=True,
     export_extras=True,
     export_cameras=False,
     export_lights=False,

@@ -50,51 +50,89 @@ def part(name, parent, origin, boxes):
     return ob
 
 
-WORLD = {"Hiker": Vector((0, 0, 0))}
-root = bpy.data.objects.new("Hiker", None)
-root.empty_display_type = "PLAIN_AXES"
-col.objects.link(root)
+def build(prefix, look):
+    """One character: rigid parts named <prefix>_Hips/_Torso/_Head/_Arm_L/... ."""
+    global WORLD
+    WORLD = {prefix: Vector((0, 0, 0))}
+    root = bpy.data.objects.new(prefix, None)
+    root.empty_display_type = "PLAIN_AXES"
+    col.objects.link(root)
+    s = look["scale"]
+    HIP = 0.88 * s
 
-HIP = 0.88
-hips = part("Hiker_Hips", root, (0, 0, HIP), [((0, 0, 0.02), (0.34, 0.2, 0.18), "denim")])
-torso = part("Hiker_Torso", hips, (0, 0, HIP + 0.08), [
-    ((0, 0, 0.26), (0.4, 0.24, 0.52), "navy"),            # jacket
-    ((0, -0.125, 0.3), (0.06, 0.01, 0.4), "accent"),        # zip
-    ((0, 0.25, 0.34), (0.38, 0.26, 0.66), "accent"),        # carrier
-    ((0, 0.39, 0.24), (0.26, 0.06, 0.3), "rust"),           # front pocket
-    ((0, 0.25, 0.7), (0.4, 0.28, 0.1), "rust"),             # lid
-    ((0, 0.24, 0.8), (0.46, 0.16, 0.16), "tent_green", (0, math.pi / 4, 0)),  # rolled mat
-    ((0.16, -0.12, 0.42), (0.05, 0.02, 0.36), "ink"),       # strap
-    ((-0.16, -0.12, 0.42), (0.05, 0.02, 0.36), "ink"),
-])
-head = part("Hiker_Head", torso, (0, 0, HIP + 0.62), [
-    ((0, 0, 0.04), (0.1, 0.1, 0.08), "skin"),               # neck
-    ((0, 0, 0.17), (0.22, 0.24, 0.24), "skin"),
-    ((0, 0.01, 0.31), (0.24, 0.26, 0.1), "yellow"),         # beanie
-    ((0, -0.125, 0.19), (0.14, 0.01, 0.03), "ink"),         # eyes band
-])
-for side, sx in (("L", 1), ("R", -1)):
-    part(f"Hiker_Arm_{side}", torso, (0.25 * sx, 0, HIP + 0.56), [
-        ((0, 0, -0.24), (0.11, 0.13, 0.5), "navy"),
-        ((0, 0, -0.53), (0.09, 0.1, 0.1), "skin"),
+    def P(name, parent, origin, boxes):
+        scaled = [((b[0][0] * s, b[0][1] * s, b[0][2] * s), tuple(v * s for v in b[1]), *b[2:]) for b in boxes]
+        return part(f"{prefix}_{name}", parent, origin, scaled)
+
+    hips = P("Hips", root, (0, 0, HIP), [((0, 0, 0.02), (0.34, 0.2, 0.18), look["pants"])])
+    torso = P("Torso", hips, (0, 0, HIP + 0.08 * s), [
+        ((0, 0, 0.26), (0.4 * look["chest"], 0.24, 0.52), look["jacket"]),
+        ((0, -0.125, 0.3), (0.06, 0.01, 0.4), look["zip"]),
+        *look["pack"],
+        ((0.16, -0.12, 0.42), (0.05, 0.02, 0.36), "ink"),
+        ((-0.16, -0.12, 0.42), (0.05, 0.02, 0.36), "ink"),
     ])
-    part(f"Hiker_Leg_{side}", hips, (0.1 * sx, 0, HIP - 0.04), [
-        ((0, 0, -0.38), (0.15, 0.17, 0.74), "denim"),
-        ((0, -0.04, -0.79), (0.17, 0.27, 0.13), "wood_dark"),  # boot
+    P("Head", torso, (0, 0, HIP + 0.62 * s), [
+        ((0, 0, 0.04), (0.1, 0.1, 0.08), "skin"),
+        ((0, 0, 0.17), (0.22, 0.24, 0.24), "skin"),
+        ((0, -0.125, 0.19), (0.14, 0.01, 0.03), "ink"),
+        *look["hair"],
     ])
+    for side, sx in (("L", 1), ("R", -1)):
+        P(f"Arm_{side}", torso, (0.25 * sx * s * look["chest"], 0, HIP + 0.56 * s), [
+            ((0, 0, -0.24), (0.11, 0.13, 0.5), look["jacket"]),
+            ((0, 0, -0.53), (0.09, 0.1, 0.1), "skin"),
+        ])
+        P(f"Leg_{side}", hips, (0.1 * sx * s, 0, HIP - 0.04 * s), [
+            ((0, 0, -0.38), (0.15, 0.17, 0.74), look["pants"]),
+            ((0, -0.04, -0.79), (0.17, 0.27, 0.13), look["boots"]),
+        ])
+    return root
+
+
+HIKER = dict(
+    scale=1.0, chest=1.0, jacket="navy", zip="accent", pants="denim", boots="wood_dark",
+    pack=[
+        ((0, 0.25, 0.34), (0.38, 0.26, 0.66), "accent"),
+        ((0, 0.39, 0.24), (0.26, 0.06, 0.3), "rust"),
+        ((0, 0.25, 0.7), (0.4, 0.28, 0.1), "rust"),
+        ((0, 0.24, 0.8), (0.46, 0.16, 0.16), "tent_green", (0, math.pi / 4, 0)),
+    ],
+    hair=[((0, 0.01, 0.31), (0.24, 0.26, 0.1), "yellow")],  # beanie
+)
+COMPANION = dict(
+    scale=0.93, chest=0.92, jacket="maroon", zip="cream", pants="charcoal", boots="trunk",
+    pack=[
+        ((0, 0.22, 0.3), (0.32, 0.2, 0.46), "sage"),
+        ((0, 0.33, 0.22), (0.22, 0.05, 0.22), "tent_green"),
+    ],
+    hair=[
+        ((0, 0.02, 0.3), (0.24, 0.27, 0.07), "hair"),     # top
+        ((0, 0.11, 0.18), (0.24, 0.07, 0.3), "hair"),      # back
+        ((0.115, 0.02, 0.2), (0.03, 0.22, 0.2), "hair"),   # sides
+        ((-0.115, 0.02, 0.2), (0.03, 0.22, 0.2), "hair"),
+        ((0, 0.17, 0.06), (0.09, 0.07, 0.24), "hair"),     # ponytail
+        ((0, 0.15, 0.22), (0.1, 0.05, 0.05), "pink"),      # hair tie
+    ],
+)
 
 # ---------------------------------------------------------------- export
-RAW = os.path.join(C.ROOT, "export", "hiker_raw.glb")
-os.makedirs(os.path.dirname(RAW), exist_ok=True)
-bpy.ops.object.select_all(action="DESELECT")
-for o in [root, *root.children_recursive]:
-    o.select_set(True)
-bpy.context.view_layer.objects.active = root
-saved = root.matrix_world.copy()
-root.matrix_world = Matrix.Identity(4)
-bpy.ops.export_scene.gltf(
-    filepath=RAW, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
-    export_normals=False, export_vertex_color="NONE", export_cameras=False, export_lights=False,
-)
-root.matrix_world = saved
-print("hiker parts:", len(root.children_recursive), "raw KB:", os.path.getsize(RAW) // 1024)
+def export(root, name):
+    raw = os.path.join(C.ROOT, "export", f"{name}_raw.glb")
+    os.makedirs(os.path.dirname(raw), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [root, *root.children_recursive]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    saved = root.matrix_world.copy()
+    root.matrix_world = Matrix.Identity(4)
+    bpy.ops.export_scene.gltf(
+        filepath=raw, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
+        export_normals=False, export_vertex_color="NONE", export_cameras=False, export_lights=False,
+    )
+    root.matrix_world = saved
+    print(name, "parts:", len(root.children_recursive), "raw KB:", os.path.getsize(raw) // 1024)
+
+
+export(build("Hiker", HIKER), "hiker")
+export(build("Companion", COMPANION), "companion")

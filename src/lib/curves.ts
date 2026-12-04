@@ -17,3 +17,6 @@ const toCurve = (pts: P[]) =>
 export const TrailPath = toCurve(paths.trail)
 export const CameraPath = toCurve(paths.camera)
 export const LookPath = toCurve(paths.look)
+
+/** Summit (POS_4) position, Y-up. */
+export const SUMMIT = new Vector3(...(paths.stops[4].position as [number, number, number]))

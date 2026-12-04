@@ -20,6 +20,8 @@ import { skyAt } from '../lib/timeOfDay'
 import { useStore } from '../store/useStore'
 import { rig } from './CameraRig'
 import { preparePalette } from './materials'
+import { WIND_TIME, windMaterial } from './wind'
+import { Glow } from './Atmosphere'
 import { useModel } from './useModel'
 
 const URL = '/models/arunika.glb'
@@ -27,6 +29,23 @@ const HIGHLIGHT = new Color('#C4502E')
 const MAX_PICK_DISTANCE = 70
 const REDUCED = prefersReducedMotion()
 const EMBERS = 28
+
+/** Sway at the tip, metres. */
+const WIND_AMP: Record<string, number> = {
+  Vegetation_Pines: 0.45,
+  Vegetation_Broadleaf: 0.35,
+  Vegetation_Shrubs: 0.18,
+  Vegetation_Grass: 0.16,
+  Vegetation_Flowers: 0.1,
+}
+
+/** Distant ranges: own colour, pulled toward the horizon by distance (aerial perspective). */
+const BACKDROP: Record<string, { color: string; haze: number }> = {
+  Backdrop_Ground: { color: '#55703F', haze: 0.45 },
+  Backdrop_Ring_1: { color: '#3E5A3E', haze: 0.38 },
+  Backdrop_Ring_2: { color: '#5F6E73', haze: 0.58 },
+  Backdrop_Ring_3: { color: '#7D8A96', haze: 0.74 },
+}
 
 const keyOf = (o: Object3D) => (o.name.startsWith('Hotspot_') ? o.name.slice(8) : null)
 
@@ -40,9 +59,10 @@ export function Arunika() {
   const light = useRef<PointLight>(null)
   const embers = useRef<Points>(null)
 
-  const { flame, firePos, hotspots } = useMemo(() => {
+  const { flame, firePos, hotspots, backdrops } = useMemo(() => {
     preparePalette(scene)
     const hotspots: { dom: string; mat: MeshStandardMaterial }[] = []
+    const backdrops: { mat: MeshStandardMaterial; base: Color; haze: number }[] = []
     scene.traverse((o) => {
       const mesh = o as Mesh
       if (!mesh.isMesh) return
@@ -61,6 +81,22 @@ export function Arunika() {
       } else {
         // Only hotspots are pickable: keeps pointer raycasts cheap.
         mesh.raycast = () => {}
+        // Idempotent like above. Vegetation sways; the far ranges fade into the sky.
+        const wind = mesh.geometry.getAttribute('_wind') as BufferAttribute | undefined
+        // Quantised to 8 bits on export; make sure the shader reads it as 0..1.
+        if (wind && !wind.normalized && !(wind.array instanceof Float32Array)) wind.normalized = true
+        if (!mesh.userData.ownMaterial && WIND_AMP[mesh.name] && wind) {
+          mesh.material = windMaterial(mesh.material as MeshStandardMaterial, REDUCED ? 0 : WIND_AMP[mesh.name])
+          mesh.userData.ownMaterial = true
+        }
+        const far = BACKDROP[mesh.name]
+        if (far) {
+          if (!mesh.userData.ownMaterial) {
+            mesh.material = new MeshStandardMaterial({ flatShading: true, roughness: 1, fog: false })
+            mesh.userData.ownMaterial = true
+          }
+          backdrops.push({ mat: mesh.material as MeshStandardMaterial, base: new Color(far.color), haze: far.haze })
+        }
       }
     })
     const flame = scene.getObjectByName('Fire_Flame') as Mesh | undefined
@@ -74,7 +110,7 @@ export function Arunika() {
     }
     const firePos = new Vector3()
     flame?.getWorldPosition(firePos)
-    return { flame, firePos, hotspots }
+    return { flame, firePos, hotspots, backdrops }
   }, [scene])
 
   const emberGeo = useMemo(() => {
@@ -95,7 +131,10 @@ export function Arunika() {
 
   useFrame(({ clock }, dt) => {
     const time = clock.elapsedTime
-    const fire = skyAt(rig.t).fire
+    const sky = skyAt(rig.t)
+    const fire = sky.fire
+    WIND_TIME.value = time
+    for (const b of backdrops) b.mat.color.copy(b.base).lerp(sky.horizon, b.haze)
     // Flicker: two incommensurate sines read as noise and cost nothing.
     const flick = REDUCED ? 1 : 0.82 + Math.sin(time * 13.1) * 0.08 + Math.sin(time * 7.3 + 1.7) * 0.1
     if (light.current) light.current.intensity = fire * 60 * flick
@@ -157,6 +196,12 @@ export function Arunika() {
     <>
       <primitive object={scene} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} />
       <pointLight ref={light} position={[firePos.x, firePos.y + 1, firePos.z]} color="#FF8A3D" distance={22} decay={1.6} />
+      <Glow
+        position={new Vector3(firePos.x, firePos.y + 0.7, firePos.z)}
+        color="#FF8A3D"
+        size={5}
+        strength={() => skyAt(rig.t).fire * 0.9}
+      />
       <points ref={embers} geometry={emberGeo} position={firePos}>
         <pointsMaterial color="#FFB774" size={0.07} transparent depthWrite={false} blending={AdditiveBlending} />
       </points>

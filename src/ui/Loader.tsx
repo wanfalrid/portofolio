@@ -3,8 +3,9 @@ import { useStore } from '../store/useStore'
 
 /** Expected compressed sizes, used until the server reports a total. */
 const EXPECTED: Record<string, number> = {
-  '/models/arunika.glb': 1_104_000,
-  '/models/hiker.glb': 8_840,
+  '/models/arunika.glb': 2_440_000,
+  '/models/hiker.glb': 9_150,
+  '/models/companion.glb': 9_400,
 }
 
 /**

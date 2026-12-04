@@ -53,6 +53,12 @@ export interface Content {
     openInNewTab: string
     loading: string
   }
+  /** Speech bubble when the hiker is clicked: one line per stop, one in between. */
+  talk: {
+    stops: [string, string, string, string, string]
+    travel: string
+    companionHint: string
+  }
   /** Same order as STATIONS in lib/stations.ts. */
   stations: [StationText, StationText, StationText, StationText, StationText]
   hero: {

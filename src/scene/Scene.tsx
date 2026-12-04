@@ -2,9 +2,11 @@ import { Suspense, useEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useStore } from '../store/useStore'
 import { Arunika } from './Arunika'
-import { Hiker } from './Hiker'
+import { Hikers } from './Hiker'
 import { Sky } from './Sky'
 import { CameraRig } from './CameraRig'
+import { Atmosphere } from './Atmosphere'
+import { SUMMIT } from '../lib/curves'
 
 /**
  * Mounted once the models are in (inside the Suspense boundary): compile every
@@ -47,9 +49,10 @@ export default function Scene() {
       gl={{ antialias: !mobile, powerPreference: 'high-performance' }}
     >
       <Sky />
+      <Atmosphere summit={SUMMIT} />
       <Suspense fallback={null}>
         <Arunika />
-        <Hiker />
+        <Hikers />
         <Ready />
       </Suspense>
       <CameraRig />

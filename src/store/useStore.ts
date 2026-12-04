@@ -35,6 +35,8 @@ interface State {
   sceneReady: boolean
   /** Download progress per model URL, in bytes. */
   load: Record<string, { loaded: number; total: number }>
+  /** Speech bubble over a character, or null. */
+  bubble: { who: 'hiker' | 'companion'; text: string; link?: string; id: number } | null
   setProgress: (p: number) => void
   setWindows: (w: Window[]) => void
   setLang: (l: Lang) => void
@@ -44,6 +46,7 @@ interface State {
   setMode: (m: Mode) => void
   setSceneReady: () => void
   setLoadBytes: (url: string, loaded: number, total: number) => void
+  say: (b: { who: 'hiker' | 'companion'; text: string; link?: string } | null) => void
 }
 
 export const useStore = create<State>((set, get) => ({
@@ -57,6 +60,7 @@ export const useStore = create<State>((set, get) => ({
   mode: 'pending',
   sceneReady: false,
   load: {},
+  bubble: null,
   setProgress: (progress) => {
     const active = activeIndex(progress, get().windows)
     set(active === get().active ? { progress } : { progress, active })
@@ -76,4 +80,5 @@ export const useStore = create<State>((set, get) => ({
   setMode: (mode) => set({ mode }),
   setSceneReady: () => set({ sceneReady: true }),
   setLoadBytes: (url, loaded, total) => set({ load: { ...get().load, [url]: { loaded, total } } }),
+  say: (b) => set({ bubble: b ? { ...b, id: (get().bubble?.id ?? 0) + 1 } : null }),
 }))

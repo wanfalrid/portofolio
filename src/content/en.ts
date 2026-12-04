@@ -23,6 +23,17 @@ export const en: Content = {
     openInNewTab: 'opens in a new tab',
     loading: 'Loading the mountain',
   },
+  talk: {
+    stops: [
+      "Hi, I'm Naufal. Ready? Scroll and we'll start climbing.",
+      'My gear: one item per skill group. Try clicking them.',
+      'Every sign is a project. Click one to open it.',
+      "Quick rest at the shelter. Here's where I've been.",
+      "We made it. If you'd like to talk, the links are right here.",
+    ],
+    travel: 'Still climbing. Keep scrolling.',
+    companionHint: 'Instagram',
+  },
   stations: [
     { name: 'Basecamp', time: 'Misty morning' },
     { name: 'Post 1', time: 'Clear midday' },

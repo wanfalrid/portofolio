@@ -8,6 +8,7 @@ import { useStore } from './store/useStore'
 import { Altimeter } from './ui/Altimeter'
 import { Loader } from './ui/Loader'
 import { Poster } from './ui/Poster'
+import { Speech } from './ui/Speech'
 import { Panels } from './ui/Panels'
 import { SkipLink, TopBar } from './ui/TopBar'
 
@@ -132,6 +133,7 @@ export default function App() {
         </Suspense>
       )}
       {start3d && !sceneReady && <Loader />}
+      {mode === 'full' && <Speech />}
       <Altimeter />
       <TopBar />
       <Panels />
