@@ -5,3 +5,4 @@ dist
 .impeccable/
 blender/export/
 __pycache__/
+story/
